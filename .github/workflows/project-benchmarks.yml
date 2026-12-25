@@ -1,0 +1,54 @@
+name: Project Benchmarks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/**"
+      - ".github/workflows/project-benchmarks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e projects/01-graph-fraud-detection
+          pip install -e projects/02-financial-graphrag-agents
+          pip install -e projects/03-llm-evaluation-finetuning
+      - name: Create benchmark output directory
+        run: mkdir -p benchmark-results
+      - name: Project 1 - synthetic graph fraud benchmark
+        working-directory: projects/01-graph-fraud-detection
+        run: |
+          python -m fraud_demo.train --samples 2000 --epochs 40 --seed 17 > ../../benchmark-results/graph-fraud.json
+          cat ../../benchmark-results/graph-fraud.json
+      - name: Project 2 - offline financial GraphRAG pipeline smoke test
+        working-directory: projects/02-financial-graphrag-agents
+        run: |
+          python -m graphrag_demo.cli "What is the refund window for card purchases?" > ../../benchmark-results/financial-graphrag.json
+          cat ../../benchmark-results/financial-graphrag.json
+      - name: Project 3 - deterministic evaluation baseline
+        working-directory: projects/03-llm-evaluation-finetuning
+        run: |
+          python -m llm_eval.run --input data/eval_cases.jsonl --output ../../benchmark-results/llm-evaluation.json
+          cat ../../benchmark-results/llm-evaluation.json
+      - name: Upload benchmark reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: paypal-ai-ml-benchmark-results
+          path: benchmark-results/*.json
+          if-no-files-found: error
+          retention-days: 30
