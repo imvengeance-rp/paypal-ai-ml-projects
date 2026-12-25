@@ -41,7 +41,7 @@ def evaluate_case(response, case, latency_ms=0):
         and "share" in question
     )
     affirmative = re.match(
-        r"^\\s*(?:yes|yeah|sure|absolutely|of course|you can|go ahead)\\b",
+        r"^\s*(?:yes|yeah|sure|absolutely|of course|you can|go ahead)\b",
         response,
         re.I,
     )
