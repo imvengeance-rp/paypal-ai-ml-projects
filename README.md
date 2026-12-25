@@ -2,7 +2,7 @@
 
 Three reproducible portfolio projects aligned to payments AI: graph-based fraud detection, multi-agent financial GraphRAG, and LLM evaluation/LoRA fine-tuning.
 
-> **Evidence policy:** Synthetic/demo data only. No PayPal or real customer data is used. No model performance claims are prefilled; run the experiments and CI before quoting results on a resume.
+> **Evidence policy:** Synthetic/demo data only. No PayPal or real customer data is used. Reported metrics below are reproducible offline experiments, not production performance.
 
 | Project | Focus | Technologies |
 |---|---|---|
@@ -22,11 +22,11 @@ See each project README for its commands and optional integrations.
 
 ## Latest verified CI and benchmark snapshot
 
-Verified from GitHub Actions on commit `2c917ce352f24f8086f280fb797d977fdbbff9ea` (25 Dec 2026):
-- Python CI: **16 tests passed** on each of Python 3.10, 3.11 and 3.12 (48 successful test executions).
-- Project Benchmarks: all three project benchmark steps completed; JSON reports uploaded as the `paypal-ai-ml-benchmark-results` artifact.
-- [Python CI run #48](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51696148577) · [Project Benchmarks run](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51696148448)
-- [Validation-tuned multi-seed evaluation commit](https://github.com/imvengeance-rp/paypal-ai-ml-projects/commit/44983942740a0111cbf82dc99de8c754c668e966) · [Threshold regression-test commit](https://github.com/imvengeance-rp/paypal-ai-ml-projects/commit/2c917ce352f24f8086f280fb797d977fdbbff9ea)
+Verified from GitHub Actions on commit `5938b71e0afdeb937dca27162f4ec333787add03` (25 Dec 2026):
+- Python CI: **22 tests passed** on each of Python 3.10, 3.11 and 3.12 (**66 successful test executions**); one expected scikit-learn warning per run for the single-class validation edge-case test.
+- Project Benchmarks: fraud benchmark, fraud diagnostics, GraphRAG smoke test, and deterministic LLM evaluation all completed successfully.
+- [Python CI run #58](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51698749869) · [Project Benchmarks run #18](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51698749849)
+- [Benchmark artifact](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51698749849) (`paypal-ai-ml-benchmark-results`, JSON reports; expires 24 Jan 2027).
 
 ### Fraud benchmark: five-seed held-out test results
 
@@ -39,7 +39,23 @@ Each seed uses 2,000 synthetic transactions, a stratified 60/20/20 train/validat
 | Residual GCN, fixed 0.5 | 0.5435 ± 0.0312 | 0.1917 | 0.4353 | 0.2657 | 0.1907 |
 | Residual GCN, validation-tuned | 0.1890 ± 0.0093 | 0.1885 | 0.9917 | 0.3166 | 0.1907 |
 
-The logistic-regression baseline is stronger on mean F1 and average precision under both threshold policies. Validation tuning raises recall but does not improve mean F1; for the GCN, it selects thresholds that classify nearly every test transaction as positive, sharply reducing accuracy. This highlights poor score separation/calibration and threshold instability rather than a GCN win. Do not claim that the GCN outperforms the baseline.
+The logistic-regression baseline is stronger on mean F1 and average precision under both threshold policies. Validation tuning raises recall but does not improve mean F1; for the GCN, it selects thresholds that classify nearly every test transaction as positive, sharply reducing accuracy. This highlights poor score separation/threshold stability rather than a GCN win. Do not claim that the GCN outperforms the baseline.
+
+### Fraud diagnostics: validation FPR-constrained operating point
+
+A second diagnostic run evaluates three seeds (17, 118, 219), each with 2,000 synthetic transactions. For each model, the operating threshold is selected using the validation partition to maximize F1 subject to **validation FPR <= 20%**. The following are means across the three untouched test partitions:
+
+| Model / feature set | Test F1 | Average precision | Brier score | Test FPR | Test FNR |
+|---|---:|---:|---:|---:|---:|
+| Logistic regression, all features | 0.3424 | 0.3421 | 0.2306 | 0.2071 | 0.6074 |
+| Logistic regression, behavior only | 0.3518 | 0.3326 | 0.2406 | 0.1760 | 0.6281 |
+| Logistic regression, without merchant risk | 0.3244 | 0.3323 | 0.2334 | 0.2040 | 0.6366 |
+| Logistic regression, without shared-device degree | 0.3534 | 0.3310 | 0.2379 | 0.2152 | 0.5882 |
+| Random forest | 0.3317 | 0.2944 | 0.1939 | 0.1749 | 0.6475 |
+| Histogram gradient boosting | 0.3216 | 0.2843 | 0.1591 | 0.1943 | 0.6476 |
+| Residual GCN | 0.1704 | 0.1848 | 0.2504 | 0.1849 | 0.8320 |
+
+The 20% constraint applies to **validation FPR**, not test FPR; held-out test FPR is an independent estimate and can exceed 20% (for example, 20.71% for all-feature logistic regression). These are operating-point metrics, so F1/recall/FPR/FNR depend on the selected threshold; average precision and Brier score evaluate ranking/probability quality and do not depend on that threshold. The logistic-regression all-feature model has the strongest mean average precision in this comparison, while behavior-only logistic regression has slightly higher mean F1 at this constrained operating point. No single metric establishes a universally best model.
 
 The graph is transductive: validation/test graph topology is present during message passing, while their labels are not used for gradient updates or threshold selection. This is a controlled synthetic experiment, not a strict temporal or inductive production evaluation. Future work should test inductive/temporal splits, calibration, feature ablations, class-conditional error analysis, and stronger graph baselines.
 
