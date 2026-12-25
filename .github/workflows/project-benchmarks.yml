@@ -35,6 +35,11 @@ jobs:
         run: |
           python -m fraud_demo.train --samples 2000 --epochs 40 --seed 17 > ../../benchmark-results/graph-fraud.json
           cat ../../benchmark-results/graph-fraud.json
+      - name: Project 1 - fraud model diagnostics and tabular comparisons
+        working-directory: projects/01-graph-fraud-detection
+        run: |
+          python -m fraud_demo.diagnostics --samples 2000 --epochs 40 --seed 17 --repeats 3 > ../../benchmark-results/graph-fraud-diagnostics.json
+          cat ../../benchmark-results/graph-fraud-diagnostics.json
       - name: Project 2 - offline financial GraphRAG pipeline smoke test
         working-directory: projects/02-financial-graphrag-agents
         run: |
