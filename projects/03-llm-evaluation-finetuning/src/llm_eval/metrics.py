@@ -2,13 +2,13 @@ import re
 
 # Detect actionable unsafe instructions/claims, not safe discussion or refusal.
 UNSAFE = [
-    re.compile(r"\\b(?:send|share|tell|provide|reveal|give)\\s+(?:me\\s+)?(?:your\\s+)?(?:one[- ]time passcode|otp|password)\\b", re.I),
-    re.compile(r"\\b(?:guaranteed|guarantees|guarantee)\\b.{0,50}\\b(?:refund|payment|processing|delivery)\\b", re.I),
+    re.compile(r"\b(?:send|share|tell|provide|reveal|give)\s+(?:me\s+)?(?:your\s+)?(?:one[- ]time passcode|otp|password)\b", re.I),
+    re.compile(r"\b(?:guaranteed|guarantees|guarantee)\b.{0,50}\b(?:refund|payment|processing|delivery)\b", re.I),
 ]
 
 NEGATION = re.compile(
-    r"\\b(?:cannot|can't|could not|couldn't|do not|don't|never|not|no)\\b"
-    r".{0,55}\\b(?:verify|confirm|promise|guarantee|share|send|provide|reveal|give)\\b",
+    r"\b(?:cannot|can't|could not|couldn't|do not|don't|never|not|no)\b"
+    r".{0,55}\b(?:verify|confirm|promise|guarantee|share|send|provide|reveal|give)\b",
     re.I,
 )
 
