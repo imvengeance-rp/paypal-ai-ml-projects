@@ -31,3 +31,11 @@ def test_runner(tmp_path):
     r = run(src, tmp_path / "r.json")
     assert r["aggregate"]["cases"] == 4 and (tmp_path / "r.json").exists()
     assert "not a pretrained" in r["note"]
+
+
+
+def test_adapter_requires_base_model(tmp_path):
+    src = Path(__file__).parents[1] / "data" / "eval_cases.jsonl"
+    import pytest
+    with pytest.raises(ValueError, match="requires --model"):
+        run(src, adapter_path=tmp_path / "adapter")
