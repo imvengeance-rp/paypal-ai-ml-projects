@@ -10,7 +10,7 @@ python -m fraud_demo.residual_ablation --samples 2000 --epochs 40 --seed 17 --re
 
 The benchmark compares logistic regression, the residual GCN, and a matched GCN with the direct input-to-logit skip path removed. All models use the same generated events and graph for each seed. Each run uses a stratified 60/20/20 split, train-only feature scaling, validation-only F1 threshold selection, and held-out test metrics. The graph is transductive: unlabeled validation/test topology is present during message passing. Results are synthetic.
 
-The successful [Python CI #75](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51703162001) passed on Python 3.10, 3.11 and 3.12. [Project Benchmarks #32](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51703161983) completed the residual ablation and uploaded `graph-fraud-residual-ablation.json` in the `paypal-ai-ml-benchmark-results` artifact.
+The successful [Python CI run](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51713210375) passed on Python 3.10, 3.11 and 3.12. [Project Benchmarks run](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51713210403) completed the residual ablation and uploaded `graph-fraud-residual-ablation.json` in the `paypal-ai-ml-benchmark-results` artifact.
 
 Across seeds 17, 118 and 219 (2,000 synthetic transactions per seed), mean held-out test metrics were:
 
