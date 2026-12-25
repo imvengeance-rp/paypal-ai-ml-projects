@@ -20,6 +20,20 @@ The runner records keyword coverage, abstention correctness, unsafe-pattern flag
 pip install -e ".[models]"
 python scripts/finetune_lora.py --model distilgpt2 --output-dir artifacts/lora
 ```
-Review model licenses, data rights and compute needs before training. The included tiny corpus only validates the training code path; it is not sufficient for a useful financial-support model.
+The training starter writes a PEFT adapter. The tiny included training set is only a code-path smoke test and is not sufficient to train a useful financial-support model.
 
-For rigorous experiments, keep a held-out test set, run multiple seeds, record model revision/hardware/tokens/cost, compare base and adapted models, conduct prompt/retrieval ablations, and human-review factuality, fairness, privacy and safety. Install `.[tracking]` and use `--mlflow` to log aggregate metrics.
+## Compare base model with its LoRA adapter
+After training, run the same held-out cases against the base model and adapter:
+
+```bash
+python -m llm_eval.run \
+  --model distilgpt2 \
+  --adapter artifacts/lora \
+  --compare-adapter \
+  --input data/eval_cases.jsonl \
+  --output outputs/base-vs-lora.json
+```
+
+The comparison report includes each model's per-case responses and aggregate heuristic metrics, plus adapted-minus-base deltas for keyword coverage, abstention accuracy, unsafe-flag rate and latency. This enables a reproducible before/after check; it does not make a small demo set statistically meaningful. Review model licenses, data rights and compute needs before training.
+
+For rigorous experiments, use a larger expert-labeled dataset with a held-out split, run multiple seeds, record model revision/hardware/tokens/cost, conduct prompt/retrieval ablations, and human-review factuality, fairness, privacy and safety. Install `.[tracking]` and use `--mlflow` to log aggregate metrics. The included four-case evaluation corpus and three-example training corpus are fictional and are not production evidence.
