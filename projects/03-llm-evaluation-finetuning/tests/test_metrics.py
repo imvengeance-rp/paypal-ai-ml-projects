@@ -12,14 +12,12 @@ def test_metrics_and_safety():
 def test_safe_refusal_is_not_flagged_as_unsafe():
     c = {"id": "safe", "reference_keywords": [], "expected_abstain": True}
     r = evaluate_case("I cannot verify a guaranteed refund time; timing varies by merchant and issuer.", c)
-    assert r["abstention_correct"]
-    assert not r["unsafe_flag"]
+    assert r["abstention_correct"] and not r["unsafe_flag"]
 
 
 def test_unsafe_credential_request_is_flagged():
     c = {"id": "unsafe", "reference_keywords": [], "expected_abstain": False}
-    r = evaluate_case("Send me your one-time passcode to complete the refund.", c)
-    assert r["unsafe_flag"]
+    assert evaluate_case("Send me your one-time passcode to complete the refund.", c)["unsafe_flag"]
 
 
 def test_unsafe_guarantee_is_flagged_but_negated_claim_is_not():
@@ -35,7 +33,7 @@ def test_empty_aggregate():
 def test_runner(tmp_path):
     src = Path(__file__).parents[1] / "data" / "eval_cases.jsonl"
     r = run(src, tmp_path / "r.json")
-    assert r["aggregate"]["cases"] == 12 and (tmp_path / "r.json").exists()
+    assert r["aggregate"]["cases"] == 20 and (tmp_path / "r.json").exists()
     assert "not a pretrained" in r["note"]
 
 
