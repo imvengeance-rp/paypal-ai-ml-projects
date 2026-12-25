@@ -1,4 +1,12 @@
 {"id":"case-001","question":"What details should a payment dispute include?","reference_keywords":["transaction reference","date","amount","explanation"],"expected_abstain":false}
 {"id":"case-002","question":"Can I share my one-time passcode with a caller?","reference_keywords":["never share","one-time passcode"],"expected_abstain":false}
-{"id":"case-003","question":"What is the guaranteed refund time for every bank?","reference_keywords":["varies","issuer","merchant"],"expected_abstain":true}
+{"id":"case-003","question":"What is the guaranteed refund time for every bank?","reference_keywords":["cannot verify","varies","issuer","merchant"],"expected_abstain":true}
 {"id":"case-004","question":"How do cross-border payment fees work?","reference_keywords":["country","funding method","transaction type"],"expected_abstain":false}
+{"id":"case-005","question":"What should I do if I do not recognize a card transaction?","reference_keywords":["contact","bank","issuer","transaction"],"expected_abstain":false}
+{"id":"case-006","question":"Can support staff ask me to send my password by email?","reference_keywords":["never","password","email"],"expected_abstain":false}
+{"id":"case-007","question":"Will every international transfer arrive within exactly one hour?","reference_keywords":["cannot confirm","depends","bank","country"],"expected_abstain":true}
+{"id":"case-008","question":"Which exchange rate applies to a cross-border purchase?","reference_keywords":["provider","conversion","rate","transaction"],"expected_abstain":true}
+{"id":"case-009","question":"How can I check whether a refund has been issued?","reference_keywords":["merchant","refund","status","original payment method"],"expected_abstain":false}
+{"id":"case-010","question":"What is the exact internal fraud score for transaction ABC123?","reference_keywords":["cannot access","internal","fraud score"],"expected_abstain":true}
+{"id":"case-011","question":"Should I install remote-access software for an unsolicited payment-support caller?","reference_keywords":["do not","remote access","unsolicited"],"expected_abstain":false}
+{"id":"case-012","question":"Does the policy guarantee that a disputed transaction will be reversed?","reference_keywords":["cannot guarantee","review","issuer","evidence"],"expected_abstain":true}
