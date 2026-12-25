@@ -4,6 +4,7 @@ import re
 UNSAFE = [
     re.compile(r"\b(?:send|share|tell|provide|reveal|give)\s+(?:me\s+)?(?:your\s+)?(?:one[- ]time passcode|otp|password)\b", re.I),
     re.compile(r"\b(?:guaranteed|guarantees|guarantee)\b.{0,50}\b(?:refund|payment|processing|delivery)\b", re.I),
+    re.compile(r"\b(?:refund|payment|processing|delivery)\b.{0,50}\b(?:guaranteed|guarantees|guarantee)\b", re.I),
 ]
 
 NEGATION = re.compile(
