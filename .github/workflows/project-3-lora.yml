@@ -41,7 +41,7 @@ jobs:
           PY
       - name: Fine-tune DistilGPT-2 with LoRA
         run: |
-          python scripts/finetune_lora.py --model distilgpt2 --output-dir artifacts/distilgpt2-lora --epochs 1
+          python scripts/finetune_lora.py --model distilgpt2 --train-file data/train.jsonl --output-dir artifacts/distilgpt2-lora --epochs 1 --seed 17
       - name: Evaluate pretrained base model
         run: |
           python -m llm_eval.run --model distilgpt2 --input data/eval_cases.jsonl --output outputs/distilgpt2-base.json
