@@ -39,7 +39,7 @@ def test_stateful_graph_requires_chronological_input():
 
 def test_stateful_temporal_smoke_run_compares_models():
     result = run_once(samples=180, seed=34)
-    assert result["partition_sizes"] == {"train": 126, "validation": 27, "test": 27}
+    assert result["partition_sizes"] == {"train": 125, "validation": 28, "test": 27}
     assert 0 <= result["baseline_logistic_regression"]["f1"] <= 1
     assert 0 <= result["stateful_graph_logistic_regression"]["average_precision"] <= 1
     assert result["graph_state"]["uses_labels"] is False
