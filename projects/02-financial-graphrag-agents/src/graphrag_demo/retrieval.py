@@ -43,6 +43,18 @@ class HuggingFaceRetriever:
         indices=np.argsort(scores)[::-1][:k]
         return [{"document":self.docs[int(i)],"score":float(scores[i])} for i in indices]
 
-def grounded_answer(query,hits):
-    if not hits: return {"answer":"I cannot find supporting information in the demo corpus.","sources":[],"abstained":True}
-    return {"answer":" ".join(h["document"]["text"] for h in hits[:2]),"sources":[h["document"]["id"] for h in hits[:2]],"abstained":False}
+def grounded_answer(query,hits,min_score=0.06,max_sources=2):
+    """Return only retrieved evidence; abstain when retrieval confidence is weak.
+
+    Scores are retriever-specific ranking signals, not calibrated probabilities.
+    """
+    if not query or not query.strip() or not hits:
+        return {"answer":"I cannot find supporting information in the demo corpus.","sources":[],"abstained":True}
+    supported=[h for h in hits if h.get("score",0.0)>=min_score and h.get("document",{}).get("id") in {d["id"] for d in DOCUMENTS}]
+    if not supported:
+        return {"answer":"I cannot find sufficiently relevant supporting information in the demo corpus.","sources":[],"abstained":True}
+    selected=supported[:max_sources]
+    source_ids=[h["document"]["id"] for h in selected]
+    evidence=" ".join(h["document"]["text"] for h in selected)
+    return {"answer":evidence,"sources":source_ids,"abstained":False,
+            "evidence_count":len(source_ids),"retrieval_note":"Scores are ranking signals, not confidence probabilities."}
