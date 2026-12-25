@@ -53,3 +53,21 @@ The successful [Python CI #54](https://github.com/imvengeance-rp/paypal-ai-ml-pr
 ## Operating-point and calibration diagnostics
 
 The diagnostic report also evaluates a validation-selected threshold constrained to false-positive rate (FPR) no greater than 0.20, then reports its performance on the untouched test partition. This makes the trade-off explicit instead of allowing an unconstrained F1 threshold to classify almost every transaction as suspicious. Test-set FPR can differ from the validation cap and is reported rather than assumed. The report includes Brier score as a probability-calibration diagnostic; lower is better, but comparisons should account for the synthetic label distribution and should not be treated as production calibration.
+
+
+## Chronological and inductive evaluation
+
+Run the separate future-period experiment:
+
+```bash
+python -m fraud_demo.temporal --samples 2000 --epochs 40 --seed 17 --repeats 3
+```
+
+This experiment differs from the stratified benchmark:
+- Transactions are generated in event order and split chronologically into 70% train, 15% validation, and 15% future test.
+- The shared-device-degree feature is calculated from transactions observed **before** the current event, not from the full dataset.
+- Logistic regression is fitted on the train period; its operating threshold is selected on validation.
+- The GCN is trained on the training-period graph. Validation and test graphs are independently constructed, with no edges crossing periods; the validation threshold is selected without test labels.
+- The benchmark reports held-out future-period metrics across multiple seeds.
+
+This is a deliberately strict, partition-isolated inductive test: the GCN does not carry learned entity embeddings or historical graph state into later partitions. It therefore measures transfer to independently constructed future-period graphs, not the performance of a production streaming graph with a maintained historical entity store. Data and outcomes remain synthetic. The benchmark workflow stores its report as `graph-fraud-temporal.json`.
