@@ -45,6 +45,11 @@ jobs:
         run: |
           python -m fraud_demo.temporal --samples 2000 --epochs 40 --seed 17 --repeats 3 > ../../benchmark-results/graph-fraud-temporal.json
           cat ../../benchmark-results/graph-fraud-temporal.json
+      - name: Project 1 - stateful temporal entity graph evaluation
+        working-directory: projects/01-graph-fraud-detection
+        run: |
+          python -m fraud_demo.stateful_temporal --samples 2000 --seed 17 --repeats 3 > ../../benchmark-results/graph-fraud-stateful.json
+          cat ../../benchmark-results/graph-fraud-stateful.json
       - name: Project 2 - offline financial GraphRAG pipeline smoke test
         working-directory: projects/02-financial-graphrag-agents
         run: |
