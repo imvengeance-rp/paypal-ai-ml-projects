@@ -1,6 +1,3 @@
-import numpy as np
-import pandas as pd
-
 from fraud_demo.stateful_temporal import (
     STATE_FEATURES,
     build_stateful_features,
