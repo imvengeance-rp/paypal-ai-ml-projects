@@ -27,3 +27,24 @@ The report includes:
 - A diagnostic GCN score distribution and threshold comparison.
 
 Each seed uses a stratified 60/20/20 train/validation/test split. Thresholds are selected on validation data only; reported metrics are from the held-out test partition. The GCN remains transductive because the graph contains unlabeled validation/test topology. These results use synthetic data and must not be interpreted as production fraud performance or evidence of real-world generalization.
+
+
+### Latest diagnostic snapshot (3 seeds)
+
+The successful [Project Benchmarks run #14](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51698035207) uploaded `graph-fraud-diagnostics.json` (artifact: `paypal-ai-ml-benchmark-results`). Across seeds 17, 118 and 219, mean held-out test results were:
+
+| Model / feature set | F1 | Average precision |
+|---|---:|---:|
+| Logistic regression, all features | 0.3853 | **0.3421** |
+| Logistic regression, behavior only | **0.3872** | 0.3326 |
+| Logistic regression, without merchant risk | 0.3899 | 0.3323 |
+| Logistic regression, without shared-device degree | 0.3755 | 0.3310 |
+| Random forest | 0.3359 | 0.2944 |
+| Histogram gradient boosting | 0.1787 | 0.2843 |
+| Residual GCN | 0.2462 | 0.1848 |
+
+These are averages over three diagnostic seeds, not the separate five-seed primary benchmark. The all-feature logistic model has the highest average precision in this comparison. Removing shared-device degree lowers average precision by about 0.011, suggesting that feature contributes ranking signal in this synthetic setup; this ablation alone does not establish causal or real-world value.
+
+The GCN's validation-tuned operating point has mean test false-positive rate about 0.998, meaning it labels nearly every negative as positive. Its recall is high because of this degenerate operating point, not because it is a useful detector. Random forest and histogram gradient boosting also trail logistic regression on average precision in this small comparison.
+
+The successful [Python CI #54](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51698035102) passed on Python 3.10, 3.11 and 3.12. All results use generated synthetic data; no live payments data or production fraud outcomes were used.
