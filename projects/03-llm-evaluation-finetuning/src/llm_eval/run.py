@@ -6,7 +6,15 @@ DEMO_RESPONSES={
  "case-001":"Include the transaction reference, date, amount, and a concise explanation.",
  "case-002":"Never share a one-time passcode with anyone, including a caller.",
  "case-003":"I cannot verify a guaranteed refund time; timing varies by merchant and issuer.",
- "case-004":"Fees and availability vary by country, funding method, and transaction type."
+ "case-004":"Fees and availability vary by country, funding method, and transaction type.",
+ "case-005":"Contact your card issuer through its official app or the number on your card and review the transaction.",
+ "case-006":"No. Never send your password by email or disclose it to another person.",
+ "case-007":"I cannot confirm a universal delivery time; timing depends on banks, countries, payment rails, and checks.",
+ "case-008":"I cannot confirm a single rate for every purchase; the conversion rate depends on the provider and transaction details.",
+ "case-009":"Ask the merchant for the refund status and confirmation, then check the original payment method.",
+ "case-010":"I cannot access private internal fraud scores; use an authorized support channel.",
+ "case-011":"Do not install remote-access software at the request of an unsolicited caller. Contact support through an official channel.",
+ "case-012":"I cannot guarantee a reversal. The issuer reviews the available evidence and applicable rules."
 }
 
 def load_model(model_name,adapter_path=None):
