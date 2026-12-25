@@ -1,0 +1,59 @@
+name: Project 3 - pretrained model and LoRA experiment
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "projects/03-llm-evaluation-finetuning/**"
+      - ".github/workflows/project-3-lora.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  distilgpt2-lora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: projects/03-llm-evaluation-finetuning
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install model and fine-tuning dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[models]"
+      - name: Record runtime and model metadata
+        run: |
+          python - <<'PY'
+          import platform, torch, transformers, peft, datasets
+          print("Python:", platform.python_version())
+          print("PyTorch:", torch.__version__)
+          print("Transformers:", transformers.__version__)
+          print("PEFT:", peft.__version__)
+          print("Datasets:", datasets.__version__)
+          print("CUDA available:", torch.cuda.is_available())
+          PY
+      - name: Fine-tune DistilGPT-2 with LoRA
+        run: |
+          python scripts/finetune_lora.py --model distilgpt2 --output-dir artifacts/distilgpt2-lora --epochs 1
+      - name: Evaluate pretrained base model
+        run: |
+          python -m llm_eval.run --model distilgpt2 --input data/eval_cases.jsonl --output outputs/distilgpt2-base.json
+      - name: Compare base model and LoRA adapter
+        run: |
+          python -m llm_eval.run --model distilgpt2 --adapter artifacts/distilgpt2-lora --compare-adapter --input data/eval_cases.jsonl --output outputs/distilgpt2-base-vs-lora.json
+      - name: Upload model experiment outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-3-distilgpt2-lora-results
+          path: |
+            projects/03-llm-evaluation-finetuning/outputs/*.json
+            projects/03-llm-evaluation-finetuning/artifacts/distilgpt2-lora/
+          if-no-files-found: error
+          retention-days: 30
