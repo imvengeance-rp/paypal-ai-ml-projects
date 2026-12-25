@@ -60,6 +60,11 @@ jobs:
         run: |
           python -m graphrag_demo.cli "What is the refund window for card purchases?" > ../../benchmark-results/financial-graphrag.json
           cat ../../benchmark-results/financial-graphrag.json
+      - name: Project 2 - labeled retrieval and abstention evaluation
+        working-directory: projects/02-financial-graphrag-agents
+        run: |
+          python -m graphrag_demo.evaluation --k 3 --abstain-threshold 0.06 --output ../../benchmark-results/financial-graphrag-evaluation.json
+          cat ../../benchmark-results/financial-graphrag-evaluation.json
       - name: Project 3 - deterministic evaluation baseline
         working-directory: projects/03-llm-evaluation-finetuning
         run: |
