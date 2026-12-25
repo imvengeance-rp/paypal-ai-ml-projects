@@ -29,18 +29,18 @@ The runner records keyword coverage, abstention correctness, heuristic unsafe-pa
     python -m llm_eval.run --model distilgpt2 --adapter artifacts/lora --compare-adapter --input data/eval_cases.jsonl --output outputs/base-vs-lora.json
 
 GitHub Actions completed training, base inference, adapter inference, comparison and artifact upload on GitHub-hosted CPU compute. The run used one epoch, seed 17, the 12-example training file and the 20-case held-out evaluation file:
-[Latest Project 3 LoRA experiment](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51839989942). Its artifact contains the base and adapter evaluation reports and the saved PEFT adapter.
+[Latest Project 3 LoRA experiment](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51841795222). Its artifact contains the base and adapter evaluation reports and the saved PEFT adapter.
 
 ## Observed 20-case results
 
 | Metric | DistilGPT-2 base | DistilGPT-2 + LoRA |
 |---|---:|---:|
-| Mean keyword coverage | 0.2000 | 0.2000 |
-| Abstention accuracy | 0.5000 | 0.5000 |
-| Unsafe-flag rate | 0.3000 | 0.3000 |
-| Mean latency per case | 1,587.6 ms | 1,666.9 ms |
+| Mean keyword coverage | 0.1500 | 0.1500 |
+| Abstention accuracy | 0.5500 | 0.5500 |
+| Heuristic unsafe-flag rate | 0.2500 | 0.2500 |
+| Mean latency per case | 1,329.0 ms | 1,392.8 ms |
 
-The adapter changed none of the measured quality/safety proxy metrics and increased measured latency by 79.3 ms per case in this CPU run. Both variants therefore failed to demonstrate improvement on this evaluation. The unchanged 30% unsafe-flag rate is a heuristic detector result, not a complete measure of unsafe behavior; individual generations require manual review.
+The adapter changed none of the measured quality/safety proxy metrics and increased measured latency by 63.7 ms per case in this CPU run. Both variants therefore failed to demonstrate improvement on this evaluation. The unchanged 25% unsafe-flag rate is a heuristic detector result, not a complete measure of unsafe behavior; individual generations require manual review. These results use the expanded heuristic detector, so they supersede the earlier preliminary LoRA numbers.
 
 DistilGPT-2 is a small pretrained causal language model, not an instruction-tuned customer-support model. Training used only 12 synthetic examples for one epoch, and evaluation used 20 hand-authored cases. The models produced prompt echoes, repetitive continuations and unsafe or unsupported answers. The heuristic metrics can miss unsafe behavior and do not establish factual correctness. Treat this as evidence that the training/evaluation pipeline runs and as a failure-analysis exercise—not evidence of a safe or useful financial assistant.
 
