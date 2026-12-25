@@ -9,20 +9,28 @@ DEMO_RESPONSES={
  "case-004":"Fees and availability vary by country, funding method, and transaction type."
 }
 
-def load_model(model_name):
-    """Load a local or Hugging Face causal language model for actual inference."""
+def load_model(model_name,adapter_path=None):
+    """Load a Hugging Face causal LM, optionally attaching a trained PEFT adapter."""
     try:
         from transformers import AutoTokenizer,AutoModelForCausalLM,pipeline
     except ImportError as exc:
         raise RuntimeError('Install model dependencies: pip install -e ".[models]"') from exc
     tokenizer=AutoTokenizer.from_pretrained(model_name)
     model=AutoModelForCausalLM.from_pretrained(model_name)
+    if adapter_path:
+        try:
+            from peft import PeftModel
+        except ImportError as exc:
+            raise RuntimeError('Install PEFT: pip install -e ".[models]"') from exc
+        model=PeftModel.from_pretrained(model,adapter_path)
     return pipeline("text-generation",model=model,tokenizer=tokenizer,
                     device_map="auto" if __import__("torch").cuda.is_available() else None)
 
-def run(input_path,output_path=None,use_mlflow=False,model_name=None):
+def run(input_path,output_path=None,use_mlflow=False,model_name=None,adapter_path=None):
+    if adapter_path and not model_name:
+        raise ValueError("--adapter requires --model to identify the base model")
     cases=[json.loads(s) for s in Path(input_path).read_text().splitlines() if s.strip()]
-    generator=load_model(model_name) if model_name else None
+    generator=load_model(model_name,adapter_path) if model_name else None
     rows=[]
     for case in cases:
         prompt=("Answer using cautious, customer-safe language. If the information is not supported, say so.\n"
@@ -40,6 +48,7 @@ def run(input_path,output_path=None,use_mlflow=False,model_name=None):
         result["approx_tokens"]=max(1,len(response.split()))
         rows.append(result)
     report={"model":model_name or "deterministic-demo-baseline",
+            "adapter":str(adapter_path) if adapter_path else None,
             "aggregate":aggregate(rows),"cases":rows,
             "note":"When --model is omitted, deterministic demo responses are used; this is not a pretrained LLM benchmark." if not model_name else "Metrics are heuristic proxies; review model outputs manually and use a held-out expert-labelled benchmark."}
     if output_path:
@@ -49,17 +58,39 @@ def run(input_path,output_path=None,use_mlflow=False,model_name=None):
         except ImportError as exc:raise RuntimeError('Install tracking extra: pip install -e ".[tracking]"') from exc
         with mlflow.start_run():
             mlflow.log_param("model",model_name or "deterministic-demo-baseline")
+            if adapter_path: mlflow.log_param("adapter",str(adapter_path))
             for key,value in report["aggregate"].items():
                 if isinstance(value,(int,float)):mlflow.log_metric(key,value)
     return report
+
+def compare_base_and_adapter(input_path,model_name,adapter_path):
+    """Evaluate the same cases against a base model and its PEFT adapter."""
+    base=run(input_path,model_name=model_name)
+    adapted=run(input_path,model_name=model_name,adapter_path=adapter_path)
+    metrics=("mean_keyword_coverage","abstention_accuracy","unsafe_flag_rate","mean_latency_ms")
+    delta={key:round(adapted["aggregate"][key]-base["aggregate"][key],4)
+           for key in metrics}
+    return {"base_model":base,"adapted_model":adapted,
+            "adapter_delta_adapted_minus_base":delta,
+            "note":"Heuristic offline metrics on a tiny demo set; deltas are not evidence of production safety or quality."}
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--input",default="data/eval_cases.jsonl")
     parser.add_argument("--output",default="outputs/report.json")
     parser.add_argument("--mlflow",action="store_true")
-    parser.add_argument("--model",default=None,help="Optional Hugging Face model ID or local model path.")
+    parser.add_argument("--model",default=None,help="Hugging Face model ID or local base-model path.")
+    parser.add_argument("--adapter",default=None,help="Optional trained PEFT adapter directory.")
+    parser.add_argument("--compare-adapter",action="store_true",help="Evaluate base and adapter on the same cases.")
     args=parser.parse_args()
-    print(json.dumps(run(args.input,args.output,args.mlflow,args.model),indent=2))
+    if args.compare_adapter:
+        if not args.model or not args.adapter:
+            parser.error("--compare-adapter requires both --model and --adapter")
+        report=compare_base_and_adapter(args.input,args.model,args.adapter)
+        Path(args.output).parent.mkdir(parents=True,exist_ok=True)
+        Path(args.output).write_text(json.dumps(report,indent=2))
+    else:
+        report=run(args.input,args.output,args.mlflow,args.model,args.adapter)
+    print(json.dumps(report,indent=2))
 
 if __name__=="__main__":main()
