@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score, confusion_matrix, f1_score, precision_recall_curve
+from sklearn.metrics import average_precision_score, brier_score_loss, confusion_matrix, f1_score, precision_recall_curve
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -32,6 +32,24 @@ def best_f1_threshold(labels, probabilities):
     return float(thresholds[int(np.argmax(values))])
 
 
+def best_f1_threshold_at_max_fpr(labels, probabilities, max_fpr=0.20):
+    """Choose an F1-maximizing threshold on validation data under an FPR cap."""
+    candidates = np.unique(np.append(
+        probabilities, np.nextafter(float(np.max(probabilities)), np.inf)
+    ))
+    feasible = []
+    for threshold in candidates:
+        predicted = (probabilities >= threshold).astype(int)
+        tn, fp, fn, tp = confusion_matrix(labels, predicted, labels=[0, 1]).ravel()
+        fpr = fp / max(fp + tn, 1)
+        if fpr <= max_fpr:
+            f1 = f1_score(labels, predicted, zero_division=0)
+            feasible.append((float(f1), -float(fpr), float(threshold)))
+    if not feasible:
+        return best_f1_threshold(labels, probabilities)
+    return max(feasible)[2]
+
+
 def probability_summary(probabilities):
     q = np.quantile(probabilities, [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1])
     return {key: round(float(value), 5) for key, value in zip(
@@ -46,6 +64,7 @@ def classification_report(labels, probabilities, threshold):
         "threshold": round(float(threshold), 5),
         "f1": round(float(f1_score(labels, predicted, zero_division=0)), 5),
         "average_precision": round(float(average_precision_score(labels, probabilities)), 5),
+        "brier_score": round(float(brier_score_loss(labels, probabilities)), 5),
         "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp),
         "false_positive_rate": round(float(fp / max(fp + tn, 1)), 5),
         "false_negative_rate": round(float(fn / max(fn + tp, 1)), 5),
@@ -82,10 +101,12 @@ def run_once(samples=2000, epochs=40, seed=17):
         val_prob = model.predict_proba(x_val)[:, 1]
         test_prob = model.predict_proba(x_test)[:, 1]
         threshold = best_f1_threshold(labels[validation], val_prob)
+        capped_threshold = best_f1_threshold_at_max_fpr(labels[validation], val_prob, 0.20)
         output["feature_ablations"][ablation] = {
             "features": columns,
             "fixed_0_5": classification_report(labels[test], test_prob, 0.5),
             "validation_tuned": classification_report(labels[test], test_prob, threshold),
+            "validation_fpr_capped_0_20": classification_report(labels[test], test_prob, capped_threshold),
         }
 
     all_features = frame[FEATURES].to_numpy(dtype=np.float32)
@@ -112,10 +133,12 @@ def run_once(samples=2000, epochs=40, seed=17):
         val_prob = model.predict_proba(x_val)[:, 1]
         test_prob = model.predict_proba(x_test)[:, 1]
         threshold = best_f1_threshold(labels[validation], val_prob)
+        capped_threshold = best_f1_threshold_at_max_fpr(labels[validation], val_prob, 0.20)
         output["tabular_models"][name] = {
             "probability_distribution": probability_summary(test_prob),
             "fixed_0_5": classification_report(labels[test], test_prob, 0.5),
             "validation_tuned": classification_report(labels[test], test_prob, threshold),
+            "validation_fpr_capped_0_20": classification_report(labels[test], test_prob, capped_threshold),
         }
 
     adjacency, graph_features, graph_labels = transaction_graph_tensors(frame)
@@ -142,10 +165,12 @@ def run_once(samples=2000, epochs=40, seed=17):
         probabilities = torch.sigmoid(gcn(x_tensor, a_tensor)).numpy()
     val_prob, test_prob = probabilities[validation], probabilities[test]
     threshold = best_f1_threshold(labels[validation], val_prob)
+    capped_threshold = best_f1_threshold_at_max_fpr(labels[validation], val_prob, 0.20)
     output["gcn"] = {
         "probability_distribution": probability_summary(test_prob),
         "fixed_0_5": classification_report(labels[test], test_prob, 0.5),
         "validation_tuned": classification_report(labels[test], test_prob, threshold),
+        "validation_fpr_capped_0_20": classification_report(labels[test], test_prob, capped_threshold),
         "note": "Transductive graph includes unlabeled validation/test topology.",
     }
     return output
@@ -158,7 +183,8 @@ def run(samples=2000, epochs=40, seed=17, repeats=3):
         "seeds": [item["seed"] for item in results], "per_seed": results,
         "methodology": (
             "Stratified 60/20/20 split. Feature ablations and model thresholds are "
-            "selected using validation data only; all reported metrics use held-out test data. "
+            "selected using validation data only, including an FPR<=0.20 constrained policy; "
+            "all reported metrics use held-out test data. "
             "All data are synthetic; graph evaluation is transductive."
         ),
     }
