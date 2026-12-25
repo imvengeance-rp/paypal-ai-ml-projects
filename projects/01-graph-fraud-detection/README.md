@@ -102,3 +102,15 @@ Unlike the partition-isolated experiment above, this protocol retains entity-to-
 The experiment compares the existing logistic-regression baseline (the original five transaction features) against logistic regression augmented with stateful entity-history features. Both models are trained on the training period, thresholds are selected on validation only, and metrics are reported on the future test period. Graph-state updates never read transaction labels; no fraud-label feedback or delayed-label process is modeled.
 
 The benchmark workflow stores the result as `graph-fraud-stateful.json`. All data are synthetic. This is a stateful, label-free entity-feature experiment, not a streaming GCN or a production fraud system. Report results only after the workflow artifact has been inspected.
+
+
+### Stateful temporal benchmark snapshot (3 seeds)
+
+The successful [Project Benchmarks run #29](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51701770281) uploaded `graph-fraud-stateful.json`. Across seeds 17, 118 and 219 (2,000 synthetic events per seed), the mean future-test metrics were:
+
+| Model | F1 | Average precision | Recall | False-positive rate |
+|---|---:|---:|---:|---:|
+| Baseline logistic regression | **0.3852 ± 0.0484** | **0.3301 ± 0.0426** | **0.7016 ± 0.0875** | 0.4288 ± 0.0742 |
+| Stateful entity-history logistic regression | 0.3809 ± 0.0510 | 0.3274 ± 0.0616 | 0.5894 ± 0.0562 | **0.3313 ± 0.0396** |
+
+The stateful features reduced mean test false-positive rate by about 9.75 percentage points and improved mean accuracy, while mean F1 and average precision were slightly lower than the baseline. This is a measurable operating-point trade-off, not a universal model improvement. The state builder uses prior observable event attributes only and never reads labels; the model is logistic regression with stateful entity-history features, not a streaming GCN. Results are synthetic and do not establish production fraud performance.
