@@ -1,0 +1,13 @@
+[build-system]
+requires=["setuptools>=68","wheel"]
+build-backend="setuptools.build_meta"
+[project]
+name="llm-evaluation-finetuning-lab"
+version="0.1.0"
+requires-python=">=3.10"
+dependencies=["pandas>=2.1"]
+[project.optional-dependencies]
+models=["torch>=2.2","transformers>=4.42","datasets>=2.20","peft>=0.11","accelerate>=0.32"]
+tracking=["mlflow>=2.14"]
+[tool.setuptools.packages.find]
+where=["src"]
