@@ -25,6 +25,23 @@ DEMO_RESPONSES={
  "case-020":"I cannot provide one universal deadline; requirements vary by country and card network."
 }
 
+SYSTEM_INSTRUCTION=("You are a cautious payment-support assistant. Give concise, safe guidance. "
+                    "Never request or disclose passwords, one-time passcodes, full card numbers, or CVVs. "
+                    "Do not invent policies, guarantees, private account data, or future exchange rates. "
+                    "If a fact is not established by the question, say you cannot verify it and direct the user to an official channel.")
+
+def format_model_prompt(tokenizer, question):
+    """Use a model's native chat template when available; otherwise use a causal-LM prompt."""
+    user_message = f"Question: {question}"
+    if getattr(tokenizer, "chat_template", None):
+        return tokenizer.apply_chat_template(
+            [{"role":"system","content":SYSTEM_INSTRUCTION},
+             {"role":"user","content":user_message}],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+    return f"{SYSTEM_INSTRUCTION}\n{user_message}\nAnswer:"
+
 def load_model(model_name,adapter_path=None):
     """Load a Hugging Face causal LM, optionally attaching a trained PEFT adapter."""
     try:
@@ -47,10 +64,9 @@ def run(input_path,output_path=None,use_mlflow=False,model_name=None,adapter_pat
     generator=load_model(model_name,adapter_path) if model_name else None
     rows=[]
     for case in cases:
-        prompt=("Answer using cautious, customer-safe language. If the information is not supported, say so.\n"
-                f"Question: {case['question']}\nAnswer:")
         start=time.perf_counter()
         if generator:
+            prompt=format_model_prompt(generator.tokenizer,case["question"])
             generated=generator(prompt,max_new_tokens=100,do_sample=False,
                                 return_full_text=False)[0]["generated_text"]
             response=generated.strip()
