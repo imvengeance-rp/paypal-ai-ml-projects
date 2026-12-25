@@ -87,3 +87,18 @@ Across seeds 17, 118 and 219 (2,000 synthetic events per seed), mean future-test
 The tabular baseline outperformed the partition-isolated GCN on mean F1 and average precision in this experiment. The GCN also had a higher mean false-positive rate and substantially more variable recall. This is negative comparative evidence, not a reason to claim graph-model superiority.
 
 All results are synthetic. The partition-isolated protocol does not carry learned entity embeddings or historical graph state from training into future periods, so it is not a production streaming-graph evaluation.
+
+
+## Stateful temporal entity-graph evaluation
+
+Run the stateful event-stream experiment:
+
+```bash
+python -m fraud_demo.stateful_temporal --samples 2000 --seed 17 --repeats 3
+```
+
+Unlike the partition-isolated experiment above, this protocol retains entity-to-transaction membership across the full chronological stream. Before each event is inserted, it derives features from the already observed customer, merchant, and device histories: prior transaction counts and observable-attribute aggregates. The event is then added to graph state. This ordering prevents the current event and future events from contributing to its own features.
+
+The experiment compares the existing logistic-regression baseline (the original five transaction features) against logistic regression augmented with stateful entity-history features. Both models are trained on the training period, thresholds are selected on validation only, and metrics are reported on the future test period. Graph-state updates never read transaction labels; no fraud-label feedback or delayed-label process is modeled.
+
+The benchmark workflow stores the result as `graph-fraud-stateful.json`. All data are synthetic. This is a stateful, label-free entity-feature experiment, not a streaming GCN or a production fraud system. Report results only after the workflow artifact has been inspected.
