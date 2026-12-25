@@ -48,3 +48,8 @@ These are averages over three diagnostic seeds, not the separate five-seed prima
 The GCN's validation-tuned operating point has mean test false-positive rate about 0.998, meaning it labels nearly every negative as positive. Its recall is high because of this degenerate operating point, not because it is a useful detector. Random forest and histogram gradient boosting also trail logistic regression on average precision in this small comparison.
 
 The successful [Python CI #54](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51698035102) passed on Python 3.10, 3.11 and 3.12. All results use generated synthetic data; no live payments data or production fraud outcomes were used.
+
+
+## Operating-point and calibration diagnostics
+
+The diagnostic report also evaluates a validation-selected threshold constrained to false-positive rate (FPR) no greater than 0.20, then reports its performance on the untouched test partition. This makes the trade-off explicit instead of allowing an unconstrained F1 threshold to classify almost every transaction as suspicious. Test-set FPR can differ from the validation cap and is reported rather than assumed. The report includes Brier score as a probability-calibration diagnostic; lower is better, but comparisons should account for the synthetic label distribution and should not be treated as production calibration.
