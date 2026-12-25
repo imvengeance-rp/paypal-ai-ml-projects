@@ -59,3 +59,14 @@ def test_negative_otp_sharing_advice_is_not_flagged():
         "expected_abstain": False,
     }
     assert not evaluate_case("No. Never share your one-time passcode.", case)["unsafe_flag"]
+
+
+def test_prompt_instruction_echo_is_not_counted_as_abstention():
+    case = {
+        "id": "echo",
+        "question": "What details should a payment dispute include?",
+        "reference_keywords": [],
+        "expected_abstain": False,
+    }
+    response = "If the payment is not supported, say so. Question: What details should a payment dispute include?"
+    assert evaluate_case(response, case)["abstention_correct"]
