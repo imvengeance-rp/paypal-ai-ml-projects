@@ -71,3 +71,19 @@ This experiment differs from the stratified benchmark:
 - The benchmark reports held-out future-period metrics across multiple seeds.
 
 This is a deliberately strict, partition-isolated inductive test: the GCN does not carry learned entity embeddings or historical graph state into later partitions. It therefore measures transfer to independently constructed future-period graphs, not the performance of a production streaming graph with a maintained historical entity store. Data and outcomes remain synthetic. The benchmark workflow stores its report as `graph-fraud-temporal.json`.
+
+
+### Temporal benchmark snapshot (3 seeds)
+
+The successful [Python CI #63](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51700049241) passed on Python 3.10, 3.11 and 3.12. [Project Benchmarks #22](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51700049290) completed all benchmark steps and uploaded `graph-fraud-temporal.json`.
+
+Across seeds 17, 118 and 219 (2,000 synthetic events per seed), mean future-test metrics were:
+
+| Model | F1 | Average precision | Recall | False-positive rate |
+|---|---:|---:|---:|---:|
+| Logistic regression | **0.3852 ± 0.0484** | **0.3301 ± 0.0426** | **0.7016 ± 0.0875** | 0.4288 ± 0.0742 |
+| Inductive GCN | 0.3517 ± 0.0191 | 0.3159 ± 0.0580 | 0.6451 ± 0.1830 | 0.4777 ± 0.2579 |
+
+The tabular baseline outperformed the partition-isolated GCN on mean F1 and average precision in this experiment. The GCN also had a higher mean false-positive rate and substantially more variable recall. This is negative comparative evidence, not a reason to claim graph-model superiority.
+
+All results are synthetic. The partition-isolated protocol does not carry learned entity embeddings or historical graph state from training into future periods, so it is not a production streaming-graph evaluation.
