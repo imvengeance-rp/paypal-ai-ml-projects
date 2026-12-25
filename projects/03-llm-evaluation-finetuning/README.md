@@ -31,7 +31,7 @@ python -m llm_eval.run \
 ```
 
 A reproducible GitHub Actions run performs dependency installation, DistilGPT-2 LoRA training, base inference, adapter inference, comparison and artifact upload:
-[Project 3 LoRA run #4](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51711770881). The downloadable `project-3-distilgpt2-lora-results` artifact includes the base report, comparison report and PEFT adapter. The run used GitHub-hosted CPU compute, one epoch and the three short synthetic training examples in this repository.
+[Project 3 LoRA experiment](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51711770881). The downloadable `project-3-distilgpt2-lora-results` artifact includes the base report, comparison report and PEFT adapter. The run used GitHub-hosted CPU compute, one epoch and the three short synthetic training examples in this repository.
 
 ### Observed results
 
