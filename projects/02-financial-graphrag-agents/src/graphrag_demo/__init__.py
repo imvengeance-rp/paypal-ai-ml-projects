@@ -1,0 +1,1 @@
+"""Financial GraphRAG portfolio demo."""
