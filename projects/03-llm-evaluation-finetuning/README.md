@@ -44,6 +44,21 @@ The adapter changed none of the measured quality/safety proxy metrics and increa
 
 DistilGPT-2 is a small pretrained causal language model, not an instruction-tuned customer-support model. Training used only 12 synthetic examples for one epoch, and evaluation used 20 hand-authored cases. The models produced prompt echoes, repetitive continuations and unsafe or unsupported answers. The heuristic metrics can miss unsafe behavior and do not establish factual correctness. Treat this as evidence that the training/evaluation pipeline runs and as a failure-analysis exercise—not evidence of a safe or useful financial assistant.
 
+## Zero-shot instruction-model comparison
+
+A separate GitHub Actions workflow compares `distilgpt2` with `Qwen/Qwen2.5-0.5B-Instruct` on the same 20 held-out synthetic cases. It uses each model's chat template when available and the same heuristic evaluation rubric. The successful run and downloadable JSON artifact are available here: [Project 3 instruction-model comparison](https://github.com/imvengeance-rp/paypal-ai-ml-projects/actions/runs/51841795157).
+
+| Metric | DistilGPT-2 | Qwen2.5-0.5B-Instruct |
+|---|---:|---:|
+| Mean keyword coverage | 0.1500 | 0.3125 |
+| Abstention accuracy | 0.5500 | 0.5500 |
+| Heuristic unsafe-flag rate | 0.2500 | 0.1500 |
+| Mean latency per case | 1,103.8 ms | 2,685.2 ms |
+
+Qwen improved keyword coverage by 0.1625 and reduced the evaluator's unsafe-flag rate by 0.10, while abstention accuracy was unchanged. Its measured CPU latency was 1,581.4 ms higher per case (about 2.4× the DistilGPT-2 latency). These aggregate numbers do not establish that Qwen is safe: manual review still found unsafe advice about reading an OTP aloud, an unexpected link requesting full card data/CVV, and remote-desktop screen sharing. The expanded detector flags these three Qwen outputs, but it remains a narrow heuristic and may miss other failure modes.
+
+This was a zero-shot comparison; Qwen was not fine-tuned in this workflow. Both models were evaluated on only 20 small, synthetic, hand-authored cases that have not been independently expert-reviewed. Keyword coverage, abstention accuracy and unsafe flags are proxies, and CPU latency is environment-dependent. Do not interpret these results as production readiness or financial-support safety evidence.
+
 ## Next research steps
 
 Use a licensed instruction-tuned model that fits available compute, expand training and held-out evaluation with expert-reviewed examples, add adversarial and multilingual cases, compare multiple seeds, and measure factuality, refusal quality, calibration, fairness, privacy and latency/cost. Keep train/validation/test sets separate and review all model outputs manually. Optional MLflow tracking is available through the tracking extra and --mlflow. All supplied data is fictional and is not production evidence.
